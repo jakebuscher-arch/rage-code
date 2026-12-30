@@ -1,0 +1,15 @@
+#!/bin/sh
+# Run local LM Studio models with RAGE Code:  rage-local-model [prompt] [--model KEY] [--workspace DIR]
+self="$0"
+while [ -L "$self" ]; do
+  l=$(readlink "$self")
+  case "$l" in
+    /*) self="$l" ;;
+    *) self="$(cd "$(dirname "$self")" && pwd)/$l" ;;
+  esac
+done
+here=$(cd "$(dirname "$self")" && pwd)
+export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$here/engine${PYTHONPATH:+:$PYTHONPATH}"
+py="${RAGE_PYTHON:-$here/.venv/bin/python}"
+[ -x "$py" ] || { echo "Not installed yet. Run: $here/install.sh --local-tools" >&2; exit 1; }
+exec "$py" -m rage_core.cli "$@"

@@ -1,0 +1,16 @@
+#!/bin/sh
+# RAGE Code:  rage <folder> "<what to do>" [--mode fast|auto|deep|max|ragemax] [--frontier-rescue] [--read-only] [--private]
+self="$0"
+while [ -L "$self" ]; do
+  l=$(readlink "$self")
+  case "$l" in
+    /*) self="$l" ;;
+    *) self="$(cd "$(dirname "$self")" && pwd)/$l" ;;
+  esac
+done
+here=$(cd "$(dirname "$self")" && pwd)
+export PYTHONDONTWRITEBYTECODE=1 RAGE_LOGS="${RAGE_LOGS:-$here/logs}"
+unset RAGE_SWITCHES
+py="${RAGE_PYTHON:-$here/.venv/bin/python}"
+[ -x "$py" ] || { echo "Not installed yet. Run: $here/install.sh" >&2; exit 1; }
+exec "$py" "$here/engine/rage_local.py" "$@"

@@ -1,0 +1,23 @@
+#!/bin/sh
+# Deterministic local & external API toolbelt for local models:
+#   rage-tools search "<query>"   (Brave if key set, else DuckDuckGo)
+#   rage-tools fetch "<url>"      (Clean page + table extraction)
+#   rage-tools stock "<ticker>"   (yfinance quote/financials)
+#   rage-tools solve "<code>"     (Sandboxed scientific Python solver)
+#   rage-tools packet ...         (Route, browse, search, or load packets)
+#   rage-tools browser ...        (Playwright browser actions)
+#   Python helpers in rage_core.local_tools also provide run_wolfram_alpha,
+#   run_academic_search (OpenAlex), run_fred_lookup, and run_sec_edgar.
+self="$0"
+while [ -L "$self" ]; do
+  l=$(readlink "$self")
+  case "$l" in
+    /*) self="$l" ;;
+    *) self="$(cd "$(dirname "$self")" && pwd)/$l" ;;
+  esac
+done
+here=$(cd "$(dirname "$self")" && pwd)
+export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$here/engine${PYTHONPATH:+:$PYTHONPATH}"
+py="${RAGE_PYTHON:-$here/.venv/bin/python}"
+[ -x "$py" ] || { echo "Not installed yet. Run: $here/install.sh --local-tools" >&2; exit 1; }
+exec "$py" -m rage_core.local_tools "$@"
